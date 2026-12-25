@@ -1,0 +1,29 @@
+const jwt = require("jsonwebtoken");
+const db = require("../utils/dbConnection");
+const { error } = require("../utils/apiResponse");
+
+async function auth(req, res, next) {
+    const token = req.headers.authorization?.split(" ")[1];
+    let payload;
+    try {
+        payload = jwt.verify(token, process.env.JWT_SECRET);
+    } catch {
+        return res.status(401).json(error("Invalid or missing token"));
+    }
+    const [rows] = await db.execute(
+        "SELECT user_id, role, status FROM users WHERE user_id = ?",
+        [payload.userId]
+    );
+    if (!rows[0] || rows[0].status !== "ACTIVE")
+        return res.status(401).json(error("Account not available"));
+    req.user = rows[0];
+    next();
+}
+
+const allow = (...roles) => (req, res, next) => {
+    if (!roles.includes(req.user.role))
+        return res.status(403).json(error("Access denied"));
+    next();
+};
+
+module.exports = { auth, allow };

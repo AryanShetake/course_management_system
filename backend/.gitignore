@@ -3,6 +3,8 @@
 .env.local
 .env.development
 .env.production
+!.env.example
 
-# Node modules
+# Node modules & build output
 node_modules/
+dist/

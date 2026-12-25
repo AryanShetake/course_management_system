@@ -1,7 +1,7 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const db = require("../utils/dbConnection");
+const db = require("../config/db");
 const { success, error } = require("../utils/apiResponse");
 
 const router = express.Router();
@@ -20,7 +20,7 @@ router.post("/login", async (req, res) => {
     return res.status(403).json(error("Account is inactive"));
 
   const token = jwt.sign({ userId: user.user_id }, process.env.JWT_SECRET, {
-    expiresIn: "1d",
+    expiresIn: process.env.JWT_EXPIRES_IN || "1d",
   });
 
   res.json(

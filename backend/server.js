@@ -1,28 +1,43 @@
-const express = require("express");
-const dotenv = require("dotenv");
-dotenv.config();
+require('dotenv').config();
 
-const authRoutes = require("./routes/authRoutes");
-const courseRoutes = require("./routes/courseRoutes");
-const { auth } = require("./middlewares/authMiddleware");
-const { success, error } = require("./utils/apiResponse");
+const app = require('./app');
+const { getPool, closePool } = require('./config/db');
 
-const app = express();
-app.use(express.json());
+const PORT = parseInt(process.env.PORT || '4444', 10);
+const NODE_ENV = process.env.NODE_ENV || 'development';
 
-app.get("/test", (req, res) => res.json(success("Server started successfully")));
-app.use("/auth", authRoutes);
+async function startServer() {
+    try {
+        await getPool();
 
-app.use("/course", (req, res, next) => { req.user = { role: "ADMIN" }; next(); }, courseRoutes);
+        const server = app.listen(PORT, () => {
+            console.log(`Server running in ${NODE_ENV} mode on http://localhost:${PORT}`);
+        });
 
-app.use((err, req, res, next) => {
-  console.error(err);
-  const code = err.status || 500;
-  res.status(code).json(error(code === 500 ? "Something went wrong" : err.message));
-});
+        let shuttingDown = false;
+        const shutdown = async (signal) => {
+            if (shuttingDown) return;
+            shuttingDown = true;
+            console.log(`${signal} received. Shutting down gracefully...`);
 
-const PORT = process.env.PORT || 4444;
-app.listen(PORT, (err) => {
-  if (err) throw err;
-  console.log(`Server started at port ${PORT}`);
-});
+            server.close(async () => {
+                try {
+                    await closePool();
+                    console.log('Database pool closed');
+                    process.exit(0);
+                } catch (err) {
+                    console.error('Error closing database pool:', err.message);
+                    process.exit(1);
+                }
+            });
+        };
+
+        process.on('SIGINT', () => shutdown('SIGINT'));
+        process.on('SIGTERM', () => shutdown('SIGTERM'));
+    } catch (error) {
+        console.error('Failed to start server:', error.message);
+        process.exit(1);
+    }
+}
+
+startServer();

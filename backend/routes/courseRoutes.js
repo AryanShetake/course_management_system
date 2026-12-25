@@ -1,5 +1,5 @@
 const express = require("express");
-const db = require("../utils/dbConnection");
+const db = require("../config/db");
 const { success, error } = require("../utils/apiResponse");
 const { allow } = require("../middlewares/authMiddleware");
 

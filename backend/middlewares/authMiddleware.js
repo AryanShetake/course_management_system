@@ -1,5 +1,5 @@
 const jwt = require("jsonwebtoken");
-const db = require("../utils/dbConnection");
+const db = require("../config/db");
 const { error } = require("../utils/apiResponse");
 
 async function auth(req, res, next) {

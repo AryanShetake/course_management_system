@@ -1,134 +1,167 @@
-Sunbeam Course Management System
-Overview
+# Sunbeam Course Management System
 
-The Sunbeam Course Management System is a web-based application designed to manage, track, verify, and report course-related activities efficiently.
+## Project Overview
 
-It provides a centralized platform for administrators, course coordinators, and staff to manage courses, schedules, daily work logs, approvals, and reports.
+The **Sunbeam Course Management System** is a web-based application designed to simplify and streamline the management of courses, staff, schedules, daily activity logs, verification processes, and reports.
 
-Technology Stack
-Technology	Purpose
-React.js	Frontend Development
-Node.js	Backend Runtime Environment
-Express.js	Backend Framework
-MySQL	Relational Database
-REST API	Frontend and Backend Communication
-Project Architecture
-text
+The application provides a centralized platform for administrators, course coordinators, and staff members to manage academic and training-related activities efficiently.
+
+It helps improve transparency, accountability, staff workload monitoring, and course progress tracking.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| React.js | Frontend Development |
+| Node.js | Backend Runtime Environment |
+| Express.js | Backend Framework |
+| MySQL | Relational Database Management |
+| REST API | Communication between Frontend and Backend |
+
+## Project Architecture
+
+```text
              React.js
-             Frontend
-                |
-                |
-             REST API
-                |
-                |
+              Frontend
+                 |
+                 |
+              REST API
+                 |
+                 |
          Node.js + Express.js
-             Backend
-                |
-                |
-          MySQL Database
+              Backend
+                 |
+                 |
+           MySQL Database
+```
 
-Main Modules
-1. Admin / Course Coordinator
+## Main Modules
 
-The Admin or Course Coordinator is responsible for system configuration and management.
+### 1. Admin / Course Coordinator Dashboard
 
-Features:
+The Admin or Course Coordinator manages the overall system configuration and operations.
 
-Add and manage staff profiles.
-Assign staff roles.
-Add courses and modules.
-Create and upload schedules.
-Assign courses, modules, staff, dates, and times.
-2. Staff Dashboard
+**Features:**
+- Add, view, update, and manage staff profiles.
+- Assign roles and responsibilities to staff members.
+- Create and manage courses.
+- Add and manage course modules.
+- Create and upload course schedules.
+- Assign courses, modules, staff members, dates, and time slots.
 
-The Staff Dashboard allows staff members to view and manage their assigned work.
+### 2. Staff Dashboard
 
-Features:
+The Staff Dashboard allows staff members to access and manage their assigned activities.
 
-View today's assigned work.
-View schedules.
-Conduct lectures and training sessions.
-Add daily activity logs.
-3. Daily Logs Management (CRUD)
+**Features:**
+- View assigned work.
+- Check daily schedules.
+- View course and module details.
+- Manage lecture and training activities.
+- Submit daily activity logs.
 
-Staff members can maintain daily work records.
+### 3. Daily Activity Logs Management (CRUD)
 
-Features:
+Staff members can maintain records of their daily academic and training activities.
 
-Create daily logs.
-View daily logs.
-Update daily logs.
-Delete daily logs.
-Record topics covered.
-Record hours worked.
-Add remarks.
-Maintain attendance records.
-4. Admin Verification
+**Features:**
+- Create daily activity logs.
+- View submitted logs.
+- Update existing logs.
+- Delete logs where permitted.
+- Record topics covered during lectures.
+- Maintain working hours.
+- Add remarks and additional details.
+- Record attendance information.
 
-Administrators review submitted daily logs to ensure proper tracking and accountability.
+### 4. Admin Verification and Approval
 
-Features:
+Administrators can review submitted daily activity logs to ensure accuracy and accountability.
 
-Review staff daily logs.
-Approve submitted logs.
-Reject submitted logs.
-Provide remarks during approval or rejection.
-5. Reports & Analytics
+**Features:**
+- View submitted staff logs.
+- Review daily activity details.
+- Approve submitted logs.
+- Reject submitted logs.
+- Add remarks during approval or rejection.
+- Track pending and verified logs.
 
-The Reports & Analytics module provides information about staff workload and course progress.
+### 5. Reports and Analytics
 
-Features:
+The Reports and Analytics module provides insights into staff activities and course progress.
 
-Staff workload reports.
-Course tracking reports.
-Pending logs reports.
-Course completion reports.
-Generate PDF reports.
-Generate Excel reports.
-User Roles
-Role	Responsibilities
-Admin / Course Coordinator	Staff management, course management, scheduling, log verification, and reporting
-Staff	View assigned schedules, conduct lectures/training, and maintain daily logs
-Application Workflow
-Add Staff: Admin creates staff profiles and assigns roles.
-Add Courses: Admin adds courses and their modules.
-Create Schedule: Admin uploads schedules and assigns courses, modules, staff, dates, and times.
-Staff Dashboard: Staff members view their assigned schedules and daily work.
-Perform Assigned Work: Staff conduct lectures and training sessions.
-Add Daily Logs: Staff record topics covered, hours, remarks, and attendance.
-Admin Verification: Admin reviews and approves or rejects submitted logs with remarks.
-Reports & Analytics: The system generates workload, course tracking, pending logs, and completion reports.
-Database
+**Features:**
+- Staff workload reports.
+- Course tracking reports.
+- Pending activity logs reports.
+- Course completion reports.
+- Generate PDF reports.
+- Export reports to Excel.
 
-Database Management System: MySQL
+## User Roles and Responsibilities
 
-MySQL is used to store and manage application data, including:
+| User Role | Responsibilities |
+|---|---|
+| Admin / Course Coordinator | Manage staff, roles, courses, modules, schedules, log verification, and reports. |
+| Staff | View assigned schedules, conduct lectures and training sessions, and maintain daily activity logs. |
 
-Staff information
-User roles
-Course details
-Course modules
-Staff schedules
-Daily activity logs
-Attendance records
-Admin verification details
-Reports-related information
+## Application Workflow
 
-Note: The exact database tables and relationships depend on the implemented database schema.
+1. **Staff Management:** Admin creates staff profiles and assigns appropriate roles.
+2. **Course Management:** Admin creates courses and adds relevant modules.
+3. **Schedule Management:** Admin creates schedules and assigns courses, modules, staff members, dates, and time slots.
+4. **Staff Dashboard:** Staff members log in and view their assigned schedules and activities.
+5. **Activity Execution:** Staff conduct lectures and training sessions according to the assigned schedules.
+6. **Daily Log Submission:** Staff record topics covered, working hours, attendance, and remarks.
+7. **Admin Verification:** Admin reviews submitted logs and approves or rejects them with appropriate remarks.
+8. **Reports and Analytics:** The system provides reports related to staff workload, course progress, pending logs, and course completion.
 
-Key Benefits
-Centralized course management.
-Efficient staff and schedule management.
-Daily activity tracking.
-Transparent log approval process.
-Improved staff workload monitoring.
-Course progress and completion tracking.
-PDF and Excel report generation.
-Better administrative control and productivity.
-Project Objective
+## Database Management
 
-The main objective of the Sunbeam Course Management System is to provide an efficient and organized environment for managing courses, staff assignments, schedules, daily activities, verification processes, and analytical reports.
+**Database:** MySQL
 
-The system uses React.js, Node.js, Express.js, and MySQL to provide a structured web-based course management solution.
+MySQL is used to store and manage application data in a structured and relational format.
 
-Developed Using: React.js | Node.js | Express.js | MySQL
+The database manages the following information:
+
+- Staff and user information.
+- User roles and permissions.
+- Course details.
+- Course modules.
+- Staff schedules and assignments.
+- Daily activity logs.
+- Attendance records.
+- Admin verification and approval details.
+- Reports-related information.
+
+**Note:** The database structure, tables, and relationships are based on the implemented MySQL schema.
+
+## Key Features and Benefits
+
+- Centralized course management.
+- Efficient staff and role management.
+- Organized course and module scheduling.
+- Daily activity and attendance tracking.
+- CRUD operations for daily logs.
+- Transparent log verification and approval.
+- Staff workload monitoring.
+- Course progress and completion tracking.
+- PDF and Excel report generation.
+- Improved administrative efficiency and productivity.
+
+## Project Objective
+
+The primary objective of the **Sunbeam Course Management System** is to develop an organized and efficient platform for managing courses, staff assignments, schedules, daily activities, attendance, verification processes, and analytical reports.
+
+By integrating React.js, Node.js, Express.js, and MySQL, the application provides a centralized web-based solution that simplifies administrative operations and improves the overall management of course-related activities.
+
+## Technology Summary
+
+**Frontend:** React.js  
+**Backend:** Node.js, Express.js  
+**Database:** MySQL  
+**Communication:** REST API  
+
+---
+
+**Developed Using:** React.js | Node.js | Express.js | MySQL

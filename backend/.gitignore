@@ -1,9 +1,8 @@
-node_modules/
-
+# Environment variables
 .env
-!.env.example
+.env.local
+.env.development
+.env.production
 
-uploads/*
-!uploads/.gitkeep
-
-dist/
+# Node modules
+node_modules/

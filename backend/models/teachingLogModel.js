@@ -1,10 +1,7 @@
 
 const db = require("../config/db");
-
-// 1. CREATE TEACHING LOG
 exports.createLog = async (data) => {
-
-    const sql = `
+     const sql = `
         INSERT INTO teaching_logs
         (
             schedule_id,
@@ -18,7 +15,6 @@ exports.createLog = async (data) => {
         )
         VALUES (?, ?, ?, ?, ?, ?, ?, 'PENDING')
     `;
-
     return db.execute(sql, [
         data.schedule_id,
         data.staff_id,
@@ -29,12 +25,8 @@ exports.createLog = async (data) => {
         data.remarks
     ]);
 };
-
-
-// 2. UPDATE TEACHING LOG
 exports.updateLog = async (id, data) => {
-
-    const sql = `
+     const sql = `
         UPDATE teaching_logs
         SET
             topics_covered = ?,
@@ -48,7 +40,6 @@ exports.updateLog = async (id, data) => {
         AND staff_id = ?
         AND status IN ('PENDING', 'REJECTED')
     `;
-
     return db.execute(sql, [
         data.topics_covered,
         data.actual_start_time,
@@ -59,17 +50,12 @@ exports.updateLog = async (id, data) => {
         data.staff_id
     ]);
 };
-
-
-// 3. DELETE TEACHING LOG
 exports.deleteLog = async (id, staff_id) => {
-
     const sql = `
         DELETE FROM teaching_logs
         WHERE id = ?
         AND staff_id = ?
         AND status IN ('PENDING', 'REJECTED')
     `;
-
-    return db.execute(sql, [id, staff_id]);
+ return db.execute(sql, [id, staff_id]);
 };

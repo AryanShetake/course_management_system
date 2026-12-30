@@ -5,7 +5,7 @@ const createUser=async (user) =>{
     const sql=`INSERT INTO users (name, email, password, phone, designation, role, status)
                 VALUES (?, ?, ?, ?, ?, ?, ?)`
     
-        const result[]=await db.execute(sql,[
+        const [result]=await db.execute(sql,[
         user.name,
         user.email,
         user.password,

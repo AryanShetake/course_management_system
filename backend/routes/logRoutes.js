@@ -5,8 +5,15 @@ const router = express.Router();
 const logController =
     require("../controller/logController");
 
-const { auth } =
+const { auth, allow } =
     require("../middlewares/authMiddleware");
+
+router.get(
+    "/all",
+    auth,
+    allow("ADMIN"),
+    logController.getAllLogs
+);
 
 router.post(
     "/",

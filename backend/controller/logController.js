@@ -1,5 +1,10 @@
 const Log = require("../models/teachingLogModel.js");
 const { calculateHours } =require('../utils/helpers.js');
+const { success } = require("../utils/apiResponse");
+exports.getAllLogs = async (req, res) => {
+    const [logs] = await Log.getAllLogs();
+    res.json(success(logs));
+};
 exports.createLog = async (req, res) => {
     try {
         const {

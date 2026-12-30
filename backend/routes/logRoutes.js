@@ -16,6 +16,12 @@ router.get(
     allow("ADMIN", "STAFF"),
     logController.getLogById
 );
+router.put(
+    "/:logId",
+    auth,
+    allow("STAFF"),
+    logController.updateLog
+);
 router.post(
     "/",
     auth,

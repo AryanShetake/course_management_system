@@ -66,6 +66,60 @@ exports.updateLog = async (req, res) => {
         status: "PENDING"
     });
 };
+exports.deleteLog = async (req, res) => {
+    const [result] = await Log.deleteLog(req.params.logId, req.user.user_id);
+    if (result.affectedRows === 0) {
+        const [logs] = await Log.getLogById(req.params.logId);
+        const log = logs[0];
+        if (!log || String(log.staff_id) !== String(req.user.user_id)) {
+            return res.status(404).json(error("Teaching log not found"));
+        }
+        if (!["PENDING", "REJECTED"].includes(log.status)) {
+            return res.status(409).json(error("Only pending or rejected logs can be deleted"));
+        }
+        return res.status(409).json(error("Teaching log could not be deleted"));
+    }
+
+    res.json({
+        message: "Teaching log deleted successfully"
+    });
+};
+exports.reviewLog = async (req, res) => {
+    const { status, rejectionReason } = req.body || {};
+    const normalizedStatus = typeof status === "string"
+        ? status.toUpperCase()
+        : "";
+    if (!["APPROVED", "REJECTED"].includes(normalizedStatus)) {
+        return res.status(400).json(error("Status must be approved or rejected"));
+    }
+    if (
+        normalizedStatus === "REJECTED" &&
+        (typeof rejectionReason !== "string" || !rejectionReason.trim())
+    ) {
+        return res.status(400).json(error("Rejection reason is required"));
+    }
+
+    const result = await Log.reviewLog(
+        req.params.logId,
+        normalizedStatus,
+        req.user.user_id,
+        normalizedStatus === "REJECTED" ? rejectionReason.trim() : null
+    );
+    if (result.outcome === "not_found") {
+        return res.status(404).json(error("Teaching log not found"));
+    }
+    if (result.outcome === "not_pending") {
+        return res.status(409).json(error("Only pending logs can be reviewed"));
+    }
+
+    res.json({
+        message: normalizedStatus === "APPROVED"
+            ? "Teaching log approved successfully"
+            : "Teaching log rejected successfully",
+        status: normalizedStatus.toLowerCase(),
+        sessionCompleted: result.sessionCompleted
+    });
+};
 exports.createLog = async (req, res) => {
     try {
         const {

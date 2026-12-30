@@ -17,10 +17,22 @@ router.get(
     logController.getLogById
 );
 router.put(
+    "/:logId/review",
+    auth,
+    allow("ADMIN"),
+    logController.reviewLog
+);
+router.put(
     "/:logId",
     auth,
     allow("STAFF"),
     logController.updateLog
+);
+router.delete(
+    "/:logId",
+    auth,
+    allow("STAFF"),
+    logController.deleteLog
 );
 router.post(
     "/",

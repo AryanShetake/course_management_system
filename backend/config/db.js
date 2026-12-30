@@ -1,5 +1,4 @@
 const mysql = require('mysql2/promise');
-
 const dbConfig = {
     host: process.env.DB_HOST || 'localhost',
     user: process.env.DB_USER || 'root',
@@ -12,9 +11,7 @@ const dbConfig = {
     dateStrings: true,
     allowPublicKeyRetrieval: true
 };
-
 let pool;
-
 async function getPool() {
     if (!pool) {
         const newPool = mysql.createPool(dbConfig);
@@ -35,14 +32,12 @@ async function getPool() {
     }
     return pool;
 }
-
 async function closePool() {
     if (pool) {
         await pool.end();
         pool = null;
     }
 }
-
 module.exports = {
     getPool,
     closePool,

@@ -3,11 +3,12 @@ const mysql = require('mysql2/promise');
 const dbConfig = {
     host: process.env.DB_HOST || 'localhost',
     user: process.env.DB_USER || 'root',
-    database: process.env.DB_NAME || 'course_management_system',
+    database: process.env.DB_NAME || 'sunbeam_cms',
     password: process.env.DB_PASSWORD || '',
     port: parseInt(process.env.DB_PORT || '3306', 10),
     waitForConnections: true,
-    connectionLimit: 10,
+    connectionLimit: parseInt(process.env.DB_CONNECTION_LIMIT || '10', 10) || 10,
+    connectTimeout: 10000,
     queueLimit: 0,
     dateStrings: true,
     allowPublicKeyRetrieval: true
@@ -43,9 +44,26 @@ async function closePool() {
     }
 }
 
+async function withTransaction(callback) {
+    const activePool = await getPool();
+    const connection = await activePool.getConnection();
+    try {
+        await connection.beginTransaction();
+        const result = await callback(connection);
+        await connection.commit();
+        return result;
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+    } finally {
+        connection.release();
+    }
+}
+
 module.exports = {
     getPool,
     closePool,
+    withTransaction,
     query: (...args) => getPool().then(p => p.query(...args)),
     execute: (...args) => getPool().then(p => p.execute(...args))
 };

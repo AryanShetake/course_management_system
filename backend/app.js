@@ -3,7 +3,6 @@ const cors = require('cors');
 
 const authRoutes = require('./routes/authRoutes');
 const courseRoutes = require('./routes/courseRoutes');
-//const { auth } = require('./middlewares/authMiddleware'); 
 const { success, error } = require('./utils/apiResponse');
 
 const app = express();
@@ -24,7 +23,7 @@ app.get('/api/health', (req, res) => {
 app.get('/test', (req, res) => res.json(success('Server started successfully')));
 
 app.use('/auth', authRoutes);
-app.use('/course', (req, res, next) => { req.user = { role: 'ADMIN' }; next(); }, courseRoutes);
+app.use('/course', courseRoutes);
 
 app.use((req, res) => {
     res.status(404).json(error(`Route not found: ${req.method} ${req.originalUrl}`));

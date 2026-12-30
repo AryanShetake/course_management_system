@@ -12,6 +12,13 @@ exports.getMyLogs = async (staffId) => {
 exports.getLogById = async (id) => {
     return db.execute("SELECT * FROM teaching_logs WHERE log_id = ?", [id]);
 };
+exports.isAssignedSchedule = async (scheduleId, staffId) => {
+    const [rows] = await db.execute(
+        "SELECT schedule_id FROM schedules WHERE schedule_id = ? AND staff_id = ?",
+        [scheduleId, staffId]
+    );
+    return rows.length > 0;
+};
 exports.createLog = async (data) => {
      const sql = `
         INSERT INTO teaching_logs
@@ -129,7 +136,6 @@ exports.reviewLog = async (id, status, reviewedBy, rejectionReason) => {
         if (!schedules.length) {
             throw new Error("Scheduled session not found for teaching log");
         }
-
         const [currentLogs] = await connection.execute(
             "SELECT status FROM teaching_logs WHERE log_id = ? FOR UPDATE",
             [id]
@@ -142,7 +148,6 @@ exports.reviewLog = async (id, status, reviewedBy, rejectionReason) => {
             await connection.rollback();
             return { outcome: "not_pending", sessionCompleted: false };
         }
-
         const [updateResult] = await connection.execute(
             `UPDATE teaching_logs
              SET status = ?, rejection_reason = ?, reviewed_by = ?,
@@ -153,7 +158,6 @@ exports.reviewLog = async (id, status, reviewedBy, rejectionReason) => {
         if (updateResult.affectedRows !== 1) {
             throw new Error("Teaching log review could not be saved");
         }
-
         let sessionCompleted = false;
         if (status === "APPROVED") {
             const [sessionLogs] = await connection.execute(
@@ -178,7 +182,6 @@ exports.reviewLog = async (id, status, reviewedBy, rejectionReason) => {
                 );
             }
         }
-
         await connection.commit();
         return { outcome: "reviewed", sessionCompleted };
     } catch (error) {

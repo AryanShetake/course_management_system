@@ -127,49 +127,53 @@ exports.reviewLog = async (req, res) => {
 exports.createLog = async (req, res) => {
     try {
         const {
-            schedule_id,
-            topics_covered,
-            actual_start_time,
-            actual_end_time,
+            scheduleId,
+            topicsCovered,
+            actualStartTime,
+            actualEndTime,
+            hoursCompleted,
             remarks
-        } = req.body;
+        } = req.body || {};
         if (
-            !schedule_id ||
-            !topics_covered ||
-            !actual_start_time ||
-            !actual_end_time
+            !scheduleId ||
+            typeof topicsCovered !== "string" ||
+            !topicsCovered.trim() ||
+            typeof actualStartTime !== "string" ||
+            typeof actualEndTime !== "string" ||
+            !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(actualStartTime) ||
+            !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(actualEndTime)
         ) {
-            return res.status(400).json({
-                message: "Please provide all required fields"
-            });
+            return res.status(400).json(error("Please provide all required fields"));
         }
-        const hours = calculateHours(
-            actual_start_time,
-            actual_end_time
-        );
+        const calculatedHours = calculateHours(actualStartTime, actualEndTime);
+        const suppliedHours = hoursCompleted === undefined
+            ? calculatedHours
+            : Number(hoursCompleted);
+        if (!Number.isFinite(suppliedHours) || suppliedHours <= 0) {
+            return res.status(400).json(error("hoursCompleted must be greater than 0"));
+        }
+        if (!(await Log.isAssignedSchedule(scheduleId, req.user.user_id))) {
+            return res.status(403).json(error("Schedule is not assigned to this staff member"));
+        }
         const data = {
-            schedule_id,
-            staff_id: req.user.id,
-            topics_covered,
-            actual_start_time,
-            actual_end_time,
-            hours_completed: hours,
-            remarks
+            schedule_id: scheduleId,
+            staff_id: req.user.user_id,
+            topics_covered: topicsCovered,
+            actual_start_time: actualStartTime,
+            actual_end_time: actualEndTime,
+            hours_completed: suppliedHours,
+            remarks: remarks ?? null
         };
         await Log.createLog(data);
-        res.status(201).json({
+        res.status(201).json(success({
             message: "Teaching log submitted successfully",
-            hours_completed: hours,
-            status: "PENDING"
-        });
+            hoursCompleted: suppliedHours,
+            status: "pending"
+        }));
     } catch (error) {
         if (error.code === "ER_DUP_ENTRY") {
-            return res.status(409).json({
-                message: "Log already exists for this schedule"
-            });
+            return res.status(409).json(error("Log already exists for this schedule"));
         }
-        res.status(400).json({
-            message: error.message
-        });
+        res.status(400).json(error(error.message));
     }
 };

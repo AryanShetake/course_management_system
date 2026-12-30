@@ -41,8 +41,9 @@ router.delete(
     logController.deleteLog
 );
 router.post(
-    "/",
+    "/add",
     auth,
+    allow("STAFF"),
     logController.createLog
 );
 module.exports = router;

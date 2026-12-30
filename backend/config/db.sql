@@ -1,9 +1,10 @@
 --create database
-CREATE DATABASE sunbeam_cms;
+CREATE DATABASE IF NOT EXISTS sunbeam_cms;
+
 --use database
 USE sunbeam_cms;
 
---create courses table 
+--create courses table
 CREATE TABLE courses (
     course_id INT AUTO_INCREMENT PRIMARY KEY,
     course_name VARCHAR(150) NOT NULL,
@@ -11,19 +12,23 @@ CREATE TABLE courses (
     start_date DATE NOT NULL,
     end_date DATE NOT NULL,
     total_planned_hours DECIMAL(8, 2) NOT NULL,
-    status ENUM('planned', 'active', 'completed', 'cancelled') NULL DEFAULT 'planned'
+    status ENUM('upcoming', 'ongoing', 'completed') NOT NULL DEFAULT 'upcoming',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_course_dates CHECK (end_date >= start_date),
+    CONSTRAINT chk_course_hours CHECK (total_planned_hours > 0)
 );
 
---create user table
-CREATE TABLE USER(
-    course_id INT AUTO_INCREMENT PRIMARY KEY,
+-- Users table 
+CREATE TABLE users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
-    phone VARCHAR(15) NOT NULL,
-    designation  VARCHAR(100) NULL,
-    role ENUM('admin','Staff') NULL DEFAULT 'staf',
-    status ENUM('active','inactive') NULL DEFAULT 'active'
+    phone VARCHAR(15) NULL,
+    designation VARCHAR(100) NULL,
+    role ENUM('admin','staff') NOT NULL DEFAULT 'staff',
+    status ENUM('active','inactive') NOT NULL DEFAULT 'active',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
  
 --create modules table

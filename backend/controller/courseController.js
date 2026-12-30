@@ -3,10 +3,9 @@ const { success, error } = require("../utils/apiResponse");
 
 // Allowed course statuses
 const COURSE_STATUSES = [
-  "PLANNED",
+  "UPCOMING",
   "ONGOING",
   "COMPLETED",
-  "CANCELLED",
 ];
 
 // Helper: Validate course ID
@@ -83,7 +82,7 @@ const createCourse = async (req, res) => {
     }
 
     // Validate status
-    const courseStatus = status || "PLANNED";
+    const courseStatus = status || "UPCOMING";
 
     if (!COURSE_STATUSES.includes(courseStatus)) {
       return res.status(400).json(error("Invalid course status"));

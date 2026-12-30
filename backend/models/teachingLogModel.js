@@ -3,6 +3,12 @@ const db = require("../config/db");
 exports.getAllLogs = async () => {
     return db.execute("SELECT * FROM teaching_logs");
 };
+exports.getMyLogs = async (staffId) => {
+    return db.execute(
+        "SELECT * FROM teaching_logs WHERE staff_id = ? ORDER BY submitted_at DESC",
+        [staffId]
+    );
+};
 exports.getLogById = async (id) => {
     return db.execute("SELECT * FROM teaching_logs WHERE log_id = ?", [id]);
 };

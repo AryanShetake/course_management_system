@@ -5,6 +5,10 @@ exports.getAllLogs = async (req, res) => {
     const [logs] = await Log.getAllLogs();
     res.json(success(logs));
 };
+exports.getMyLogs = async (req, res) => {
+    const [logs] = await Log.getMyLogs(req.user.user_id);
+    res.json(success(logs));
+};
 exports.getLogById = async (req, res) => {
     const [logs] = await Log.getLogById(req.params.logId);
     const log = logs[0];

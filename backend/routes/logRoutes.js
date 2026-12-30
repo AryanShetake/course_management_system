@@ -11,6 +11,12 @@ router.get(
     logController.getAllLogs
 );
 router.get(
+    "/my",
+    auth,
+    allow("STAFF"),
+    logController.getMyLogs
+);
+router.get(
     "/:logId",
     auth,
     allow("ADMIN", "STAFF"),

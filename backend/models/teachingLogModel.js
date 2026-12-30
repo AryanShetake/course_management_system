@@ -3,6 +3,9 @@ const db = require("../config/db");
 exports.getAllLogs = async () => {
     return db.execute("SELECT * FROM teaching_logs");
 };
+exports.getLogById = async (id) => {
+    return db.execute("SELECT * FROM teaching_logs WHERE id = ?", [id]);
+};
 exports.createLog = async (data) => {
      const sql = `
         INSERT INTO teaching_logs

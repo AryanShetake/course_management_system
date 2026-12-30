@@ -1,9 +1,20 @@
 const Log = require("../models/teachingLogModel.js");
 const { calculateHours } =require('../utils/helpers.js');
-const { success } = require("../utils/apiResponse");
+const { success, error } = require("../utils/apiResponse");
 exports.getAllLogs = async (req, res) => {
     const [logs] = await Log.getAllLogs();
     res.json(success(logs));
+};
+exports.getLogById = async (req, res) => {
+    const [logs] = await Log.getLogById(req.params.logId);
+    const log = logs[0];
+    if (!log || (
+        req.user.role === "STAFF" &&
+        String(log.staff_id) !== String(req.user.user_id)
+    )) {
+        return res.status(404).json(error("Teaching log not found"));
+    }
+    res.json(success(log));
 };
 exports.createLog = async (req, res) => {
     try {

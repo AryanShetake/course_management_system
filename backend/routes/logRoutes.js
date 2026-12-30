@@ -15,6 +15,13 @@ router.get(
     logController.getAllLogs
 );
 
+router.get(
+    "/:logId",
+    auth,
+    allow("ADMIN", "STAFF"),
+    logController.getLogById
+);
+
 router.post(
     "/",
     auth,

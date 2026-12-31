@@ -14,18 +14,18 @@ const {
 router.use(auth);
 
 // Create a new course
-router.post("/", allow("ADMIN"), createCourse);
+router.post("/", allow("admin"), createCourse);
 
 // Fetch all courses
-router.get("/", allow("ADMIN", "STAFF"), getAllCourses);
+router.get("/", allow("admin", "admin"), getAllCourses);
 
 // Fetch course by ID
-router.get("/:id", allow("ADMIN", "STAFF"), getCourseById);
+router.get("/:id", allow("admin", "admin"), getCourseById);
 
 // Update course details
-router.put("/:id", allow("ADMIN"), updateCourse);
+router.put("/:id", allow("admin"), updateCourse);
 
 // Delete course
-router.delete("/:id", allow("ADMIN"), deleteCourse);
+router.delete("/:id", allow("admin"), deleteCourse);
 
 module.exports = router;

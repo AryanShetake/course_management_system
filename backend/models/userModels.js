@@ -24,12 +24,12 @@ const getAllUsers= async()=>{
        designation, role, status FROM users`;
 
     const [rows]=await db.execute(sql);
-    return rows[0];
+    return rows;
 }
 
 //Get user by Id
 
-const getUSerById= async (id) => {
+const getUserById= async (id) => {
     const sql=`SELECT user_id, name, email, phone,
        designation, role, status FROM users WHERE user_id=?`;
     const [rows]= await db.execute(sql,[id]);

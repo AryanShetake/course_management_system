@@ -5,9 +5,20 @@ const { getPool, closePool } = require('./config/db');
 
 const PORT = parseInt(process.env.PORT || '4444', 10);
 const NODE_ENV = process.env.NODE_ENV || 'development';
+const REQUIRED_ENV_VARS = ['JWT_SECRET', 'DB_USER', 'DB_NAME'];
+
+function validateEnv() {
+    const missing = REQUIRED_ENV_VARS.filter(
+        (key) => !process.env[key] || !process.env[key].trim()
+    );
+    if (missing.length > 0) {
+        throw new Error(`Missing required environment variable(s): ${missing.join(', ')}`);
+    }
+}
 
 async function startServer() {
     try {
+        validateEnv();
         await getPool();
 
         const server = app.listen(PORT, () => {

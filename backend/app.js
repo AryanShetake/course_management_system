@@ -3,7 +3,8 @@ const cors = require('cors');
 
 const authRoutes = require('./routes/authRoutes');
 const courseRoutes = require('./routes/courseRoutes');
-//const { auth } = require('./middlewares/authMiddleware'); 
+const logRoutes = require('./routes/logRoutes');
+const db = require('./config/db');
 const { success, error } = require('./utils/apiResponse');
 
 const app = express();
@@ -17,14 +18,23 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.get('/api/health', (req, res) => {
-    res.status(200).json(success({ message: 'Sunbeam CMS API is running' }));
+app.get('/api/health', async (req, res) => {
+    try {
+        await db.query('SELECT 1');
+        res.status(200).json(
+            success({ message: 'api running ok`', database: 'connected' })
+        );
+    } catch (err) {
+        console.error('Health check DB error:', err.message);
+        res.status(503).json(error('Database is unreachable'));
+    }
 });
 
 app.get('/test', (req, res) => res.json(success('Server started successfully')));
 
 app.use('/auth', authRoutes);
-app.use('/course', (req, res, next) => { req.user = { role: 'ADMIN' }; next(); }, courseRoutes);
+app.use('/course', courseRoutes);
+app.use('/logs', logRoutes);
 
 app.use((req, res) => {
     res.status(404).json(error(`Route not found: ${req.method} ${req.originalUrl}`));

@@ -4,7 +4,7 @@ const { success, error } = require("../utils/apiResponse");
 const router = express.Router();
 
 const{
-    createModule,
+    addModule,
     getModulesByCourseId,
     getModuleById,
     updateModule,
@@ -12,19 +12,19 @@ const{
 }= require("../controller/moduleController.js");
 
 //Create Module
-router.post("/",createModule);
+router.post("/module/add",addModule);
 
 //Get module By course Id
-router.get("/",getModulesByCourseId);
+router.get("/module/course/:courseId",getModulesByCourseId);
 
 //Get module by Id
-router.get("/",getModuleById);
+router.get("/module/:moduleId",getModuleById);
 
 //Update Module
-router.put("/",updateModule);
+router.put("/module/:moduleId",updateModule);
 
 //Delete Module
-router.delete("/",deleteModule);
+router.delete("/module/:moduleId",deleteModule);
 
 module.exports = router;
 

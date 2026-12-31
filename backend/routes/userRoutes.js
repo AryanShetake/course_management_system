@@ -3,7 +3,7 @@ const db = require("../config/db");
 const { success, error } = require("../utils/apiResponse");
 const router = express.Router();
  
-const {createUser,
+const {addUser,
     getAllUsers,
     getUserById,
     updateUser,
@@ -11,21 +11,21 @@ const {createUser,
     deleteUser} = require("../controller/userController.js");
 
 //Create User
-router.post("/",createUser);
+router.post("/staff/add",addUser);
 
 // Get All Users
-router.get("/",getAllUsers);
+router.get("/staff/all",getAllUsers);
 
 //Get user by id
-router.get("/",getUserById);
+router.get("/staff/:staffId",getUserById);
 
 //Update user
-router.put("/",updateUser);
+router.put("/staff/update/:staffId",updateUser);
 
 //Update Status
-router.patch("/",updateStatus);
+router.patch("/staff/:status",updateStatus);
 
 //Delete user
-router.delete("/",deleteUser);
+router.delete("/staff/deactivate/:staffId",deleteUser);
 
 module.exports = router;

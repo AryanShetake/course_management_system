@@ -1,6 +1,6 @@
 const userModel=require("../models/userModels");
 
-const createUser = async (req,res) => {
+const addUser = async (req,res) => {
     try{
         const {
             name,
@@ -197,7 +197,7 @@ const deleteUser = async (req, res) => {
 
 
 module.exports = {
-    createUser,
+    addUser,
     getAllUsers,
     getUserById,
     updateUser,

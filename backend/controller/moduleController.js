@@ -1,6 +1,6 @@
 const moduleModel=require("../models/moduleModels.js");
 
-const createModule = async (req,res) =>{
+const addModule = async (req,res) =>{
     try{
         const {
             course_id,
@@ -161,7 +161,7 @@ const createModule = async (req,res) =>{
 };
 
 module.exports = {
-    createModule,
+    addModule,
     getModulesByCourseId,
     getModuleById,
     updateModule,

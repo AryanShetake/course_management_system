@@ -1,4 +1,4 @@
-const db = require("../config/db");
+const courseModel = require("../models/courseModels");
 const { success, error } = require("../utils/apiResponse");
 
 // Allowed course statuses
@@ -107,36 +107,10 @@ const createCourse = async (req, res) => {
       return res.status(400).json(error(message));
     }
 
-    const sql = `
-      INSERT INTO courses
-      (
-        course_name,
-        description,
-        start_date,
-        end_date,
-        total_planned_hours,
-        status
-      )
-      VALUES (?, ?, ?, ?, ?, ?)
-    `;
+    const result = await courseModel.createCourse(data);
+    const course = await courseModel.getCourseById(result.insertId);
 
-    const [result] = await db.execute(sql, [
-      data.courseName,
-      data.description,
-      data.startDate,
-      data.endDate,
-      data.totalPlannedHours,
-      data.status,
-    ]);
-
-    const [rows] = await db.execute(
-      `SELECT course_id, course_name, description, start_date, end_date, total_planned_hours, status, created_at
-       FROM courses
-       WHERE course_id = ?`,
-      [result.insertId]
-    );
-
-    return res.status(201).json(success(rows[0]));
+    return res.status(201).json(success(course));
   } catch (err) {
     console.error("Create Course Error:", err);
     return res.status(500).json(error("Error creating course"));
@@ -146,21 +120,7 @@ const createCourse = async (req, res) => {
 // 2. GET ALL COURSES
 const getAllCourses = async (req, res) => {
   try {
-    const sql = `
-      SELECT
-        course_id,
-        course_name,
-        description,
-        start_date,
-        end_date,
-        total_planned_hours,
-        status,
-        created_at
-      FROM courses
-      ORDER BY created_at DESC
-    `;
-
-    const [rows] = await db.execute(sql);
+    const rows = await courseModel.getAllCourses();
 
     return res.status(200).json(success(rows));
   } catch (err) {
@@ -178,27 +138,13 @@ const getCourseById = async (req, res) => {
       return res.status(400).json(error("Invalid course ID"));
     }
 
-    const sql = `
-      SELECT
-        course_id,
-        course_name,
-        description,
-        start_date,
-        end_date,
-        total_planned_hours,
-        status,
-        created_at
-      FROM courses
-      WHERE course_id = ?
-    `;
+    const course = await courseModel.getCourseById(courseId);
 
-    const [rows] = await db.execute(sql, [courseId]);
-
-    if (rows.length === 0) {
+    if (!course) {
       return res.status(404).json(error("Course not found"));
     }
 
-    return res.status(200).json(success(rows[0]));
+    return res.status(200).json(success(course));
   } catch (err) {
     console.error("Get Course By ID Error:", err);
     return res.status(500).json(error("Error fetching course"));
@@ -219,27 +165,7 @@ const updateCourse = async (req, res) => {
       return res.status(400).json(error(message));
     }
 
-    const sql = `
-      UPDATE courses
-      SET
-        course_name = ?,
-        description = ?,
-        start_date = ?,
-        end_date = ?,
-        total_planned_hours = ?,
-        status = ?
-      WHERE course_id = ?
-    `;
-
-    const [result] = await db.execute(sql, [
-      data.courseName,
-      data.description,
-      data.startDate,
-      data.endDate,
-      data.totalPlannedHours,
-      data.status,
-      courseId,
-    ]);
+    const result = await courseModel.updateCourse(courseId, data);
 
     if (result.affectedRows === 0) {
       return res.status(404).json(error("Course not found"));
@@ -263,23 +189,13 @@ const deleteCourse = async (req, res) => {
       return res.status(400).json(error("Invalid course ID"));
     }
 
-    const [modules] = await db.execute(
-      "SELECT course_id FROM modules WHERE course_id = ?",
-      [courseId]
-    );
-
-    if (modules.length > 0) {
+    if (await courseModel.hasModules(courseId)) {
       return res
         .status(409)
         .json(error("Cannot delete course because dependent records exist"));
     }
 
-    const sql = `
-      DELETE FROM courses
-      WHERE course_id = ?
-    `;
-
-    const [result] = await db.execute(sql, [courseId]);
+    const result = await courseModel.deleteCourse(courseId);
 
     if (result.affectedRows === 0) {
       return res.status(404).json(error("Course not found"));

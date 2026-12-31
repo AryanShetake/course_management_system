@@ -143,7 +143,7 @@ const createCourse = async (req, res) => {
   }
 };
 
-// 2. GET ALL COURSES (GET /course/all)
+// 2. GET ALL COURSES
 const getAllCourses = async (req, res) => {
   try {
     const sql = `
@@ -169,7 +169,7 @@ const getAllCourses = async (req, res) => {
   }
 };
 
-// 3. GET COURSE BY ID (GET /course/:courseId)
+// 3. GET COURSE BY ID
 const getCourseById = async (req, res) => {
   try {
     const { courseId } = req.params;
@@ -205,7 +205,7 @@ const getCourseById = async (req, res) => {
   }
 };
 
-// 4. UPDATE COURSE (PUT /course/:courseId)
+// 4. UPDATE COURSE
 const updateCourse = async (req, res) => {
   try {
     const { courseId } = req.params;
@@ -254,7 +254,7 @@ const updateCourse = async (req, res) => {
   }
 };
 
-// 5. DELETE COURSE (DELETE /course/:courseId)
+// 5. DELETE COURSE
 const deleteCourse = async (req, res) => {
   try {
     const { courseId } = req.params;

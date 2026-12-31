@@ -97,7 +97,6 @@ exports.reviewLog = async (id, status, reviewedBy, rejectionReason) => {
             await connection.rollback();
             return { outcome: "not_found", sessionCompleted: false };
         }
-
         const sessionValues = [
             log.course_id,
             log.module_id,

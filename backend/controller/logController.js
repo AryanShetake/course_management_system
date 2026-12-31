@@ -37,14 +37,12 @@ exports.updateLog = async (req, res) => {
     ) {
         return res.status(400).json(error("Please provide topics and valid start and end times"));
     }
-
     let hours;
     try {
         hours = calculateHours(actualStartTime, actualEndTime);
     } catch (err) {
         return res.status(400).json(error(err.message));
     }
-
     const [result] = await Log.updateLog(req.params.logId, {
         staff_id: req.user.user_id,
         topics_covered: topicsCovered,
@@ -63,7 +61,6 @@ exports.updateLog = async (req, res) => {
             return res.status(409).json(error("Only pending or rejected logs can be updated"));
         }
     }
-
     res.json({
         message: "Teaching log updated successfully and set to pending",
         hours_completed: hours,

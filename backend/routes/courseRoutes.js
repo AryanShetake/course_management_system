@@ -13,19 +13,19 @@ const {
 // Apply authentication to all course routes
 router.use(auth);
 
-// Create a new course
-router.post("/", allow("admin"), createCourse);
+// Create a new course (POST /course/add)
+router.post("/add", allow("admin"), createCourse);
 
-// Fetch all courses
-router.get("/", allow("admin", "admin"), getAllCourses);
+// Fetch all courses (GET /course/all)
+router.get("/all", allow("admin", "staff"), getAllCourses);
 
-// Fetch course by ID
-router.get("/:id", allow("admin", "admin"), getCourseById);
+// Fetch course by ID (GET /course/:courseId)
+router.get("/:courseId", allow("admin", "staff"), getCourseById);
 
-// Update course details
-router.put("/:id", allow("admin"), updateCourse);
+// Update course details (PUT /course/:courseId)
+router.put("/:courseId", allow("admin"), updateCourse);
 
-// Delete course
-router.delete("/:id", allow("admin"), deleteCourse);
+// Delete course (DELETE /course/:courseId)
+router.delete("/:courseId", allow("admin"), deleteCourse);
 
 module.exports = router;

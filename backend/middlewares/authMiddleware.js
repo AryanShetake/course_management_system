@@ -14,7 +14,7 @@ async function auth(req, res, next) {
         "SELECT user_id, role, status FROM users WHERE user_id = ?",
         [payload.userId]
     );
-    if (!rows[0] || rows[0].status !== "active")
+    if (!rows[0] || String(rows[0].status).toLowerCase() !== "active")
         return res.status(401).json(error("Account not available"));
     req.user = rows[0];
     next();
@@ -24,12 +24,13 @@ const allow = (...roles) => {
     const allowed = roles.map((r) => String(r).toLowerCase());
     return (req, res, next) => {
         if (!req.user) {
-            return res.status(401).json({ error: "Unauthorized" });
+            return res.status(401).json(error("Unauthorized"));
         }
-        if (!roles.includes(req.user.role))
+        if (!allowed.includes(String(req.user.role).toLowerCase())) {
             return res.status(403).json(error("Access denied"));
+
+        };
         next();
     };
 };
-
 module.exports = { auth, allow };

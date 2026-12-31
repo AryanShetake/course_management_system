@@ -13,13 +13,13 @@ router.get(
 router.get(
     "/my",
     auth,
-    allow("admin"),
+    allow("staff"),
     logController.getMyLogs
 );
 router.get(
     "/:logId",
     auth,
-    allow("admin", "admin"),
+    allow("admin", "staff"),
     logController.getLogById
 );
 router.put(
@@ -31,19 +31,19 @@ router.put(
 router.put(
     "/:logId",
     auth,
-    allow("admin"),
+    allow("staff"),
     logController.updateLog
 );
 router.delete(
     "/:logId",
     auth,
-    allow("admin"),
+    allow("staff"),
     logController.deleteLog
 );
 router.post(
     "/add",
     auth,
-    allow("admin"),
+    allow("staff"),
     logController.createLog
 );
 module.exports = router;

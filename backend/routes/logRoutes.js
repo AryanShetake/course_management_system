@@ -7,43 +7,43 @@ const { auth, allow } =
 router.get(
     "/all",
     auth,
-    allow("ADMIN"),
+    allow("admin"),
     logController.getAllLogs
 );
 router.get(
     "/my",
     auth,
-    allow("STAFF"),
+    allow("staff"),
     logController.getMyLogs
 );
 router.get(
     "/:logId",
     auth,
-    allow("ADMIN", "STAFF"),
+    allow("admin", "staff"),
     logController.getLogById
 );
 router.put(
     "/:logId/review",
     auth,
-    allow("ADMIN"),
+    allow("admin"),
     logController.reviewLog
 );
 router.put(
     "/:logId",
     auth,
-    allow("STAFF"),
+    allow("staff"),
     logController.updateLog
 );
 router.delete(
     "/:logId",
     auth,
-    allow("STAFF"),
+    allow("staff"),
     logController.deleteLog
 );
 router.post(
     "/add",
     auth,
-    allow("STAFF"),
+    allow("staff"),
     logController.createLog
 );
 module.exports = router;

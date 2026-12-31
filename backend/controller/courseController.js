@@ -1,11 +1,11 @@
-const db = require("../config/db");
+const courseModel = require("../models/courseModels");
 const { success, error } = require("../utils/apiResponse");
 
 // Allowed course statuses
 const COURSE_STATUSES = [
-  "UPCOMING",
-  "ONGOING",
-  "COMPLETED",
+  "upcoming",
+  "ongoing",
+  "completed",
 ];
 
 // Helper: Validate course ID
@@ -27,92 +27,90 @@ const isValidDate = (date) => {
   );
 };
 
-// 1. CREATE COURSE
+// Helper: Shared validation for create & update
+const validateCourseBody = (body, { requireStatus = false } = {}) => {
+  const {
+    courseName,
+    description,
+    startDate,
+    endDate,
+    totalPlannedHours,
+    status,
+  } = body || {};
+
+  if (
+    typeof courseName !== "string" ||
+    !courseName.trim() ||
+    !startDate ||
+    !endDate ||
+    totalPlannedHours === undefined
+  ) {
+    return { message: "Please provide all required course details" };
+  }
+
+  if (courseName.trim().length > 150) {
+    return { message: "Invalid course name" };
+  }
+
+  if (description !== undefined && description !== null && typeof description !== "string") {
+    return { message: "Description must be text" };
+  }
+
+  if (!isValidDate(startDate) || !isValidDate(endDate)) {
+    return { message: "Invalid date format. Use YYYY-MM-DD" };
+  }
+
+  if (endDate < startDate) {
+    return { message: "End date cannot be earlier than start date" };
+  }
+
+  if (
+    !["number", "string"].includes(typeof totalPlannedHours) ||
+    !Number.isFinite(Number(totalPlannedHours)) ||
+    Number(totalPlannedHours) <= 0
+  ) {
+    return { message: "Planned hours must be greater than 0" };
+  }
+
+  let courseStatus;
+  if (status !== undefined) {
+    if (typeof status !== "string") {
+      return { message: "Invalid course status" };
+    }
+    courseStatus = status.toLowerCase();
+    if (!COURSE_STATUSES.includes(courseStatus)) {
+      return { message: "Invalid course status" };
+    }
+  } else if (requireStatus) {
+    return { message: "Invalid course status" };
+  } else {
+    courseStatus = "upcoming";
+  }
+
+  return {
+    data: {
+      courseName: courseName.trim(),
+      description: description ?? null,
+      startDate,
+      endDate,
+      totalPlannedHours: Number(totalPlannedHours),
+      status: courseStatus,
+    },
+  };
+};
+
+// 1. CREATE COURSE (POST /course/add)
 const createCourse = async (req, res) => {
   try {
-    const {
-      course_name,
-      description,
-      start_date,
-      end_date,
-      total_planned_hours,
-      status,
-    } = req.body || {};
-
-    // Validate required fields
-    if (
-    typeof course_name !== "string" ||
-    !course_name.trim() ||
-    !start_date ||
-    !end_date ||
-    total_planned_hours === undefined
-    ) {
-      return res
-        .status(400)
-        .json(error("Please provide all required course details"));
+    const { message, data } = validateCourseBody(req.body);
+    if (message) {
+      return res.status(400).json(error(message));
     }
 
-    // Validate course name
-    if (typeof course_name !== "string" || course_name.trim().length > 150) {
-      return res.status(400).json(error("Invalid course name"));
-    }
+    const result = await courseModel.createCourse(data);
+    const course = await courseModel.getCourseById(result.insertId);
 
-    // Validate dates
-    if (description !== undefined && description !== null && typeof description !== "string") {
-      return res.status(400).json(error("Description must be text"));
-    }
-
-    if (!isValidDate(start_date) || !isValidDate(end_date)) {
-      return res.status(400).json(error("Invalid date format. Use YYYY-MM-DD"));
-    }
-
-    if (end_date < start_date) {
-      return res
-        .status(400)
-        .json(error("End date cannot be earlier than start date"));
-    }
-
-    // Validate planned hours
-    if (
-      !["number", "string"].includes(typeof total_planned_hours) ||
-      !Number.isFinite(Number(total_planned_hours)) ||
-      Number(total_planned_hours) <= 0
-    ) {
-      return res.status(400).json(error("Planned hours must be greater than 0"));
-    }
-
-    // Validate status
-    const courseStatus = status || "UPCOMING";
-
-    if (!COURSE_STATUSES.includes(courseStatus)) {
-      return res.status(400).json(error("Invalid course status"));
-    }
-
-    const sql = `
-      INSERT INTO courses
-      (
-        course_name,
-        description,
-        start_date,
-        end_date,
-        total_planned_hours,
-        status
-      )
-      VALUES (?, ?, ?, ?, ?, ?)
-    `;
-
-    const [result] = await db.execute(sql, [
-      course_name.trim(),
-      description ?? null,
-      start_date,
-      end_date,
-      Number(total_planned_hours),
-      courseStatus,
-    ]);
-
-    return res
-      .status(201)
-      .json(success({ course_id: result.insertId }));
+    return res.status(201).json(success(course));
   } catch (err) {
     console.error("Create Course Error:", err);
     return res.status(500).json(error("Error creating course"));
@@ -122,22 +120,7 @@ const createCourse = async (req, res) => {
 // 2. GET ALL COURSES
 const getAllCourses = async (req, res) => {
   try {
-    const sql = `
-      SELECT
-        course_id,
-        course_name,
-        description,
-        start_date,
-        end_date,
-        total_planned_hours,
-        status,
-        created_at,
-        updated_at
-      FROM courses
-      ORDER BY created_at DESC
-    `;
-
-    const [rows] = await db.execute(sql);
+    const rows = await courseModel.getAllCourses();
 
     return res.status(200).json(success(rows));
   } catch (err) {
@@ -149,34 +132,19 @@ const getAllCourses = async (req, res) => {
 // 3. GET COURSE BY ID
 const getCourseById = async (req, res) => {
   try {
-    const { id } = req.params;
+    const { courseId } = req.params;
 
-    if (!isValidId(id)) {
+    if (!isValidId(courseId)) {
       return res.status(400).json(error("Invalid course ID"));
     }
 
-    const sql = `
-      SELECT
-        course_id,
-        course_name,
-        description,
-        start_date,
-        end_date,
-        total_planned_hours,
-        status,
-        created_at,
-        updated_at
-      FROM courses
-      WHERE course_id = ?
-    `;
+    const course = await courseModel.getCourseById(courseId);
 
-    const [rows] = await db.execute(sql, [id]);
-
-    if (rows.length === 0) {
+    if (!course) {
       return res.status(404).json(error("Course not found"));
     }
 
-    return res.status(200).json(success(rows[0]));
+    return res.status(200).json(success(course));
   } catch (err) {
     console.error("Get Course By ID Error:", err);
     return res.status(500).json(error("Error fetching course"));
@@ -186,85 +154,18 @@ const getCourseById = async (req, res) => {
 // 4. UPDATE COURSE
 const updateCourse = async (req, res) => {
   try {
-    const { id } = req.params;
+    const { courseId } = req.params;
 
-    const {
-      course_name,
-      description,
-      start_date,
-      end_date,
-      total_planned_hours,
-      status,
-    } = req.body || {};
-
-    if (!isValidId(id)) {
+    if (!isValidId(courseId)) {
       return res.status(400).json(error("Invalid course ID"));
     }
 
-    // Validate required fields
-    if (
-    typeof course_name !== "string" ||
-    !course_name.trim() ||
-    !start_date ||
-    !end_date ||
-    total_planned_hours === undefined
-    ) {
-      return res
-        .status(400)
-        .json(error("Please provide all required course details"));
+    const { message, data } = validateCourseBody(req.body, { requireStatus: true });
+    if (message) {
+      return res.status(400).json(error(message));
     }
 
-    if (typeof course_name !== "string" || course_name.trim().length > 150) {
-      return res.status(400).json(error("Invalid course name"));
-    }
-
-    if (description !== undefined && description !== null && typeof description !== "string") {
-      return res.status(400).json(error("Description must be text"));
-    }
-
-    if (!isValidDate(start_date) || !isValidDate(end_date)) {
-      return res.status(400).json(error("Invalid date format. Use YYYY-MM-DD"));
-    }
-
-    if (end_date < start_date) {
-      return res
-        .status(400)
-        .json(error("End date cannot be earlier than start date"));
-    }
-
-    if (
-      !["number", "string"].includes(typeof total_planned_hours) ||
-      !Number.isFinite(Number(total_planned_hours)) ||
-      Number(total_planned_hours) <= 0
-    ) {
-      return res.status(400).json(error("Planned hours must be greater than 0"));
-    }
-
-    if (!COURSE_STATUSES.includes(status)) {
-      return res.status(400).json(error("Invalid course status"));
-    }
-
-    const sql = `
-      UPDATE courses
-      SET
-        course_name = ?,
-        description = ?,
-        start_date = ?,
-        end_date = ?,
-        total_planned_hours = ?,
-        status = ?
-      WHERE course_id = ?
-    `;
-
-    const [result] = await db.execute(sql, [
-      course_name.trim(),
-      description ?? null,
-      start_date,
-      end_date,
-      Number(total_planned_hours),
-      status,
-      id,
-    ]);
+    const result = await courseModel.updateCourse(courseId, data);
 
     if (result.affectedRows === 0) {
       return res.status(404).json(error("Course not found"));
@@ -282,29 +183,19 @@ const updateCourse = async (req, res) => {
 // 5. DELETE COURSE
 const deleteCourse = async (req, res) => {
   try {
-    const { id } = req.params;
+    const { courseId } = req.params;
 
-    if (!isValidId(id)) {
+    if (!isValidId(courseId)) {
       return res.status(400).json(error("Invalid course ID"));
     }
 
-    const [modules] = await db.execute(
-      "SELECT course_id FROM modules WHERE course_id = ?",
-      [id]
-    );
-
-    if (modules.length > 0) {
+    if (await courseModel.hasModules(courseId)) {
       return res
         .status(409)
         .json(error("Cannot delete course because dependent records exist"));
     }
 
-    const sql = `
-      DELETE FROM courses
-      WHERE course_id = ?
-    `;
-
-    const [result] = await db.execute(sql, [id]);
+    const result = await courseModel.deleteCourse(courseId);
 
     if (result.affectedRows === 0) {
       return res.status(404).json(error("Course not found"));

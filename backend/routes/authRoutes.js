@@ -16,7 +16,7 @@ router.post("/login", async (req, res) => {
 
   if (!user || !(await bcrypt.compare(String(password), user.password)))
     return res.status(401).json(error("Invalid email or password"));
-  if (user.status !== "ACTIVE")
+  if (user.status !== "active")
     return res.status(403).json(error("Account is inactive"));
 
   const token = jwt.sign({ userId: user.user_id }, process.env.JWT_SECRET, {

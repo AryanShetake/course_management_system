@@ -43,24 +43,11 @@ app.use((req, res) => {
 });
 
 app.use((err, req, res, next) => {
-    console.error(err);
-    if (err.type === ('entity.parse.failed')) {
-        res.status(400).json({ error: "Invalid JSON payload" });
-    }
-    if (err.code === ("ER_DUP_ENTRY")) {
-        res.status(409).json({ error: "Duplicate entry" });
-    }
-    if (err.code === 'ER_NO_REFERENCED_ROW_2') {
-        res.status(400).json({ error: "Referenced record not found" })
-    }
-    const statusCode = err.statusCode || err.status || 500;
-    const response = error(statusCode === 500 ? 'Something went wrong' : err.message);
-
-    if (process.env.NODE_ENV !== 'production') {
-        response.stack = err.stack;
-    }
-
-    res.status(statusCode).json(response);
+    console.error(err.stack);
+    const statusCode = err.status || 500;
+    res.status(statusCode).json({
+        success: false,
+        message: err.message || 'Something went wrong!'
+    });
 });
-
 module.exports = app;

@@ -12,19 +12,19 @@ const{
 }= require("../controller/moduleController.js");
 
 //Create Module
-router.post("/module/add",addModule);
+router.post("/module/add",allow("admin"),addModule);
 
 //Get module By course Id
-router.get("/module/course/:courseId",getModulesByCourseId);
+router.get("/module/course/:courseId",allow("admin"),allow("staff"),getModulesByCourseId);
 
 //Get module by Id
-router.get("/module/:moduleId",getModuleById);
+router.get("/module/:moduleId",allow("admin"),allow("staff"),getModuleById);
 
 //Update Module
-router.put("/module/:moduleId",updateModule);
+router.put("/module/:moduleId",allow("admin"),updateModule);
 
 //Delete Module
-router.delete("/module/:moduleId",deleteModule);
+router.delete("/module/:moduleId",allow("admin"),deleteModule);
 
 module.exports = router;
 

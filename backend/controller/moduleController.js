@@ -27,7 +27,7 @@ const addModule = async (req,res) =>{
             module_name,
             description: description ?? null,
             planned_hours,
-            status: status ?? "Pending"
+            status: status ?? "upcoming"
         });
 
         return res.status(201).json({

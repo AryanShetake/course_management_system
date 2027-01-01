@@ -1,10 +1,10 @@
---create database
+-- create database
 CREATE DATABASE IF NOT EXISTS sunbeam_cms;
 
---use database
+-- use database
 USE sunbeam_cms;
 
---create courses table
+-- create courses table
 CREATE TABLE courses(
     course_id INT AUTO_INCREMENT PRIMARY KEY,
     course_name VARCHAR(150) NOT NULL,
@@ -31,7 +31,7 @@ CREATE TABLE users(
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
---create modules table
+-- create modules table
 CREATE TABLE modules (
     module_id INT AUTO_INCREMENT PRIMARY KEY,
     course_id INT NOT NULL,
@@ -45,7 +45,7 @@ CREATE TABLE modules (
         REFERENCES courses(course_id) ON DELETE RESTRICT
 );
 
---weekly schedules table
+-- weekly schedules table
 CREATE TABLE weekly_schedules(
     weekly_schedule_id INT AUTO_INCREMENT PRIMARY KEY,
     course_id INT NOT NULL,
@@ -64,7 +64,7 @@ CREATE TABLE weekly_schedules(
     CONSTRAINT fk_weekly_creator FOREIGN KEY (created_by)
         REFERENCES users(user_id) ON DELETE RESTRICT
 );
---create shedules table
+-- create shedules table
 CREATE TABLE schedules (
     schedule_id INT AUTO_INCREMENT PRIMARY KEY,
     weekly_schedule_id INT NULL,
@@ -89,7 +89,7 @@ CREATE TABLE schedules (
         REFERENCES users(user_id) ON DELETE RESTRICT
 );
 
---junction table for multi-staff assignments
+-- junction table for multi-staff assignments
 CREATE TABLE schedule_staff (
     assignment_id INT AUTO_INCREMENT PRIMARY KEY,
     schedule_id INT NOT NULL,
@@ -102,7 +102,7 @@ CREATE TABLE schedule_staff (
         REFERENCES users(user_id) ON DELETE RESTRICT
 );
 
---teaching logs table
+-- teaching logs table
 CREATE TABLE teaching_logs (
     log_id INT AUTO_INCREMENT PRIMARY KEY,
     schedule_id INT NOT NULL,

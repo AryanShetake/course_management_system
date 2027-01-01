@@ -6,6 +6,8 @@ const courseRoutes = require('./routes/courseRoutes');
 const logRoutes = require('./routes/logRoutes');
 const scheduleRoutes = require('./routes/scheduleRoutes');
 const userRoutes = require('./routes/userRoutes');
+const moduleRoutes = require("./routes/moduleRoutes")
+
 const db = require('./config/db');
 const { success, error } = require('./utils/apiResponse');
 
@@ -36,6 +38,7 @@ app.get('/test', (req, res) => res.json(success('Server started successfully')))
 
 app.use('/auth', authRoutes);
 app.use('/course', courseRoutes);
+app.use('/module', moduleRoutes);
 app.use('/logs', logRoutes);
 app.use('/schedule', scheduleRoutes);
 app.use('/staff', userRoutes);

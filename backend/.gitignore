@@ -8,3 +8,7 @@
 # Node modules & build output
 node_modules/
 dist/
+
+.vscode/
+logs/
+.DS_Store

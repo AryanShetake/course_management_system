@@ -1,7 +1,7 @@
 const userModel=require("../models/userModels");
-
-const addUser = async (req,res) => {
-    try{
+const bcrypt=require("bcryptjs");
+const addUser = async (req, res) => {
+    try {
         const {
             name,
             email,
@@ -10,18 +10,21 @@ const addUser = async (req,res) => {
             designation,
             role,
             status
-        }=req.body;
+        } = req.body;
 
-        if(!name || !email || !password){
+        if (!name || !email || !password) {
             return res.status(400).json({
-                message:"Name,email and password are required"
+                message: "Name, email and password are required"
             });
         }
 
-        const result = await userModel.createUser({
+        // Hash the password
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        const result = await userModel.addUser({
             name,
             email,
-            password,
+            password: hashedPassword,
             phone: phone ?? null,
             designation: designation ?? null,
             role: role ?? "Staff",
@@ -29,13 +32,12 @@ const addUser = async (req,res) => {
         });
 
         return res.status(201).json({
-            message:"User created successfuly",
-            user_id:result.insertId
+            message: "User created successfully",
+            user_id: result.insertId
         });
 
-    }
-    catch(error){
-       if (error.code === "ER_DUP_ENTRY") {
+    } catch (error) {
+        if (error.code === "ER_DUP_ENTRY") {
             return res.status(409).json({
                 message: "Email already exists"
             });
@@ -45,8 +47,9 @@ const addUser = async (req,res) => {
         return res.status(500).json({
             message: "Internal server error"
         });
-    }    
+    }
 };
+
 
 //Get ALL users
 const getAllUsers= async (req,res) => {
@@ -93,7 +96,7 @@ const updateUser = async (req,res) => {
    try{
      const id = req.params.id;
 
-     const existing= await userModel.getUSerById(id);
+     const existing= await userModel.getUserById(id);
 
      if(!existing){
         return res.status(404).json({

@@ -20,7 +20,7 @@ const createModule = async (module) => {
 const getModulesByCourseId = async (courseId) => {
     const sql= `SELECT * FROM modules WHERE course_id=?`;
 
-    const [rows]= await db.execute(sql,[course_id]);
+    const [rows]= await db.execute(sql,[courseId]);
 
     return rows;
 

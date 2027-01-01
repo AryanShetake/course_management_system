@@ -1,7 +1,7 @@
 const express = require("express");
 const db = require("../config/db");
 const { success, error } = require("../utils/apiResponse");
-import {auth,allow} from "../middlewares/authMiddleware.js"
+const {auth,allow}=require("../middlewares/authMiddleware.js");
 const router = express.Router();
  
 const {addUser,

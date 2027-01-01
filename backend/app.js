@@ -4,6 +4,7 @@ const cors = require('cors');
 const authRoutes = require('./routes/authRoutes');
 const courseRoutes = require('./routes/courseRoutes');
 const logRoutes = require('./routes/logRoutes');
+const scheduleRoutes = require('./routes/scheduleRoutes');
 const db = require('./config/db');
 const { success, error } = require('./utils/apiResponse');
 
@@ -35,6 +36,7 @@ app.get('/test', (req, res) => res.json(success('Server started successfully')))
 app.use('/auth', authRoutes);
 app.use('/course', courseRoutes);
 app.use('/logs', logRoutes);
+app.use('/schedule', scheduleRoutes);
 
 app.use((req, res) => {
     res.status(404).json(error(`Route not found: ${req.method} ${req.originalUrl}`));

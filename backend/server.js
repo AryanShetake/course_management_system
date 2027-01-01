@@ -15,7 +15,6 @@ function validateEnv() {
         throw new Error(`Missing required environment variable(s): ${missing.join(', ')}`);
     }
 }
-
 async function startServer() {
     try {
         validateEnv();

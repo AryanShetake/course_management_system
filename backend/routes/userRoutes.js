@@ -1,34 +1,28 @@
 const express = require("express");
-const db = require("../config/db");
-const { success, error } = require("../utils/apiResponse");
-const {auth,allow}=require("../middlewares/authMiddleware.js");
+const { auth, allow } = require("../middlewares/authMiddleware.js");
 const router = express.Router();
- 
-const {addUser,
+
+const { addUser,
     getAllUsers,
     getUserById,
     updateUser,
-    updateStatus,
-    deleteUser} = require("../controller/userController.js");
-
-    router.use("/staff",auth);
+    deactivateUser, activateUser } = require("../controller/userController.js");
+router.use(auth);
 
 //Create User
-router.post("/staff/add",allow("admin"),addUser);
+router.post("/add", allow("admin"), addUser);
 
 // Get All Users
-router.get("/staff/all",allow("admin"),getAllUsers);
+router.get("/all", allow("admin"), getAllUsers);
 
 //Get user by id
-router.get("/staff/:staffId",allow("admin"),getUserById);
+router.get("/:staffId", allow("admin"), getUserById);
 
 //Update user
-router.put("/staff/update/:staffId",allow("admin"),updateUser);
-
-//Update Status
-router.patch("/staff/:status",allow("admin"),updateStatus);
+router.put("/update/:staffId", allow("admin"), updateUser);
 
 //Delete user
-router.delete("/staff/deactivate/:staffId",allow("admin"),deleteUser);
+router.delete("/deactivate/:staffId", allow("admin"), deactivateUser);
 
+router.put("/activate/:staffId", allow("admin"), activateUser);
 module.exports = router;
